@@ -65,6 +65,14 @@ Press a shortcut to capture thoughts, selections, screenshots and files into you
 
 ## 快速开始
 
+使用 Homebrew 一行安装：
+
+```bash
+brew install --cask joeseesun/tap/jot
+```
+
+或手动下载安装：
+
 1. 下载 [**Jot.dmg**](https://github.com/joeseesun/qiaomu-jot/releases/latest/download/Jot.dmg)，打开后把「乔木闪记」拖进「应用程序」。
 2. 打开它。菜单栏出现图标，设置窗口会自动弹出：
    - 选择保存位置：已装 Obsidian 会自动选中最近的仓库；没装就用 `~/文稿/乔木闪记`。
@@ -190,7 +198,13 @@ MIT © 2026 向阳乔木
 
 ### Install
 
-Download [**Jot.dmg**](https://github.com/joeseesun/qiaomu-jot/releases/latest/download/Jot.dmg). It is notarized by Apple and runs natively on Apple silicon and Intel. Drag the app to Applications and open it. Then:
+Install via Homebrew:
+
+```bash
+brew install --cask joeseesun/tap/jot
+```
+
+Or download [**Jot.dmg**](https://github.com/joeseesun/qiaomu-jot/releases/latest/download/Jot.dmg). It is notarized by Apple and runs natively on Apple silicon and Intel. Drag the app to Applications and open it. Then:
 
 1. Choose where to save (your Obsidian vault is detected automatically).
 2. Grant **Accessibility**, which is needed to read selections in other apps.
