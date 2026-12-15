@@ -33,11 +33,20 @@ if ! otool -l "$APP/Contents/MacOS/$NAME" | grep -q "@executable_path/../Framewo
 fi
 
 # Icon Composer icon → Assets.car (macOS 26+) and AppIcon.icns (older systems).
+# Fall back to generating AppIcon.icns via sips + iconutil when Xcode < 26 cannot compile .icon bundles.
 if ! xcrun actool "$ROOT/Resources/AppIcon.icon" --compile "$ROOT/$APP/Contents/Resources" --platform macosx \
   --minimum-deployment-target 13.0 --app-icon AppIcon --target-device mac \
   --output-partial-info-plist "$ROOT/build/icon-partial.plist" >build/actool.log 2>&1; then
-  cat build/actool.log >&2
-  exit 1
+  echo "actool could not compile AppIcon.icon (requires Xcode 26+); falling back to AppIcon.icns" >&2
+  ICONSET="$ROOT/build/AppIcon.iconset"
+  rm -rf "$ICONSET"; mkdir -p "$ICONSET"
+  SRC_ICON="$ROOT/site/assets/icon-512.png"
+  for sz in 16 32 128 256 512; do
+    sips -z $sz $sz "$SRC_ICON" --out "$ICONSET/icon_${sz}x${sz}.png" >/dev/null
+    sz2=$((sz * 2))
+    sips -z $sz2 $sz2 "$SRC_ICON" --out "$ICONSET/icon_${sz}x${sz}@2x.png" >/dev/null
+  done
+  iconutil -c icns "$ICONSET" -o "$ROOT/$APP/Contents/Resources/AppIcon.icns"
 fi
 
 cat > "$APP/Contents/Info.plist" <<PL
