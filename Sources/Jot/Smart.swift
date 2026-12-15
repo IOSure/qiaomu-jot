@@ -102,7 +102,7 @@ enum FolderMode {
 
     /// Default home for captures when Obsidian isn't around.
     static var defaultFolder: URL {
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Documents/乔木闪记", isDirectory: true)
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Documents/\(AppInfo.name)", isDirectory: true)
     }
 
     /// `../附件/截图 1.png` (percent-encoded for standard Markdown links).

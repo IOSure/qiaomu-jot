@@ -203,7 +203,7 @@ enum AIEngine {
 // MARK: - Keychain
 
 enum KeyStore {
-    private static let service = "ai.qiaomu.jot.llm"
+    private static let service = "ai.qiaomu.jot-personal.llm"
     private static var cache: [String: String?] = [:]
     private static let lock = NSLock()
 
@@ -229,7 +229,7 @@ enum KeyStore {
         guard let value, !value.isEmpty else { return }
         var add = base
         add[kSecValueData as String] = Data(value.utf8)
-        add[kSecAttrLabel as String] = "乔木闪记 · AI Key"
+        add[kSecAttrLabel as String] = "\(AppInfo.name) · AI Key"
         if SecItemAdd(add as CFDictionary, nil) == errSecSuccess { cache[account] = value }
     }
 

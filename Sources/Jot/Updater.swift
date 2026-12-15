@@ -1,27 +1,32 @@
 import AppKit
 import Sparkle
 
-/// Sparkle auto-update. Feed: the `appcast.xml` attached to the latest GitHub release (see release.sh),
-/// signed with the EdDSA key whose public half is `SUPublicEDKey` in Info.plist.
+/// Sparkle auto-update is disabled for this side-by-side personal build so upstream updates cannot overwrite it.
 final class Updater: NSObject, SPUStandardUserDriverDelegate {
     static let shared = Updater()
-    private var controller: SPUStandardUpdaterController!
+    static let isEnabled = false
+    private var controller: SPUStandardUpdaterController?
 
     func start() {
+        guard Self.isEnabled else { return }
         controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: self)
     }
 
     var updater: SPUUpdater? { controller?.updater }
 
     @objc func checkForUpdates() {
+        guard Self.isEnabled else { return }
         // The update window needs keyboard focus like any normal window.
         if #available(macOS 14, *) { NSApp.activate() } else { NSApp.activate(ignoringOtherApps: true) }
         controller?.checkForUpdates(nil)
     }
 
     var automaticallyChecks: Bool {
-        get { updater?.automaticallyChecksForUpdates ?? true }
-        set { updater?.automaticallyChecksForUpdates = newValue }
+        get { Self.isEnabled ? (updater?.automaticallyChecksForUpdates ?? true) : false }
+        set {
+            guard Self.isEnabled else { return }
+            updater?.automaticallyChecksForUpdates = newValue
+        }
     }
 
     // MARK: Gentle reminders: a background check never throws a window over the user's work.
@@ -33,8 +38,8 @@ final class Updater: NSObject, SPUStandardUserDriverDelegate {
     }
 
     func standardUserDriverWillHandleShowingUpdate(_ handleShowingUpdate: Bool, forUpdate update: SUAppcastItem, state: SPUUserUpdateState) {
-        guard !handleShowingUpdate, !state.userInitiated else { return }
-        Toast.show("乔木闪记有新版本", detail: update.displayVersionString, actions: [
+        guard Self.isEnabled, !handleShowingUpdate, !state.userInitiated else { return }
+        Toast.show("\(AppInfo.name)有新版本", detail: update.displayVersionString, actions: [
             .init(title: "查看") { Updater.shared.checkForUpdates() },
         ], duration: 8)
     }

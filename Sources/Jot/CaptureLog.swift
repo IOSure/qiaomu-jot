@@ -44,7 +44,7 @@ enum CaptureLog {
     /// Off during --selftest unless a test turns it on with its own folder.
     static var enabled = true
     static var directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("Jot/captures", isDirectory: true)
+        .appendingPathComponent("JotPersonal/captures", isDirectory: true)
 
     private static func file(for date: Date) -> URL {
         directory.appendingPathComponent(MomentFormat.string(date, format: "YYYY-MM") + ".jsonl")

@@ -2,7 +2,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "Jot",
+    name: "JotPersonal",
     platforms: [.macOS(.v13)],
     dependencies: [
         .package(url: "https://github.com/sindresorhus/KeyboardShortcuts", from: "2.0.0"),
@@ -10,7 +10,7 @@ let package = Package(
     ],
     targets: [
         .executableTarget(
-            name: "Jot",
+            name: "JotPersonal",
             dependencies: ["KeyboardShortcuts", .product(name: "Sparkle", package: "Sparkle")],
             path: "Sources/Jot"
         )

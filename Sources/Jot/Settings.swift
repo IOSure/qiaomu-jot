@@ -4,15 +4,15 @@ import AppKit
 import KeyboardShortcuts
 
 enum AppInfo {
-    /// Product name. The bundle is Jot.app; Finder shows 乔木闪记 on Chinese systems (InfoPlist.strings).
-    static let name = "乔木闪记"
-    static let englishName = "Jot"
+    /// Product name. The bundle is JotPersonal.app; Finder shows 乔木闪记·个人 on Chinese systems (InfoPlist.strings).
+    static let name = "乔木闪记·个人"
+    static let englishName = "JotPersonal"
     static var version: String { Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "dev" }
 }
 
 extension KeyboardShortcuts.Name {
-    static let capture = Self("capture", default: .init(.j, modifiers: [.command, .shift]))
-    static let quickSave = Self("quickSave", default: .init(.k, modifiers: [.command, .shift]))
+    static let capture = Self("capture", default: .init(.j, modifiers: [.command, .option]))
+    static let quickSave = Self("quickSave", default: .init(.k, modifiers: [.command, .option]))
     /// No default: ⌘⇧L belongs to browsers' sidebar; the user can pick one in settings.
     static let records = Self("records")
 }

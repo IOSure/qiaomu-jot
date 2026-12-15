@@ -13,7 +13,7 @@ struct RecipeSettings: View {
     var body: some View {
         Form {
             Section {
-                Text("给常用的记录场景配一个快捷键，按一下就记到对应的笔记或文件夹。⌘⇧J / ⌘⇧K 仍然记到今日日记。")
+                Text("给常用的记录场景配一个快捷键，按一下就记到对应的笔记或文件夹。⌘⌥J / ⌘⌥K 仍然记到今日日记。")
                     .font(.system(size: 12)).foregroundStyle(.secondary)
                 if recipes.isEmpty {
                     HStack(spacing: 8) {
@@ -148,7 +148,7 @@ private struct RecipeCard: View {
                 Text("直接收录").tag(Recipe.Mode.capture)
             }
             .pickerStyle(.segmented)
-            .help("直接收录：像 ⌘⇧K 一样不弹窗，收选中内容、剪贴板或刚截的屏")
+            .help("直接收录：像 ⌘⌥K 一样不弹窗，收选中内容、剪贴板或刚截的屏")
             LabeledContent("保存到") {
                 DestinationField(destination: $recipe.destination, index: index)
             }

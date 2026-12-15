@@ -127,7 +127,7 @@ enum DailyReview {
     static func summarize(day: Date, engine: AIEngine, prompt: String = Prefs.shared.reviewPrompt) async throws -> String {
         guard let m = material(for: day) else { throw AIError(message: "这一天没有记录") }
         let when = Calendar.current.isDateInToday(day) ? "今天" : dayTitle(day)
-        let user = "日期：\(dayKey(day))（\(dayTitle(day))）\n" + (m.count > 0 ? "\(when)用乔木闪记记了 \(m.count) 条。\n" : "")
+        let user = "日期：\(dayKey(day))（\(dayTitle(day))）\n" + (m.count > 0 ? "\(when)用\(AppInfo.name)记了 \(m.count) 条。\n" : "")
             + "\n<记录>\n\(m.text)\n</记录>"
         let system = prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? defaultPrompt : prompt
         let out = try await engine.complete(system: system, user: user)

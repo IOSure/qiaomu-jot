@@ -304,7 +304,7 @@ struct RecordSettings: View {
             }
             Section {
                 Toggle("空选时收录剪贴板", isOn: $prefs.clipboardFallback)
-                    .help("按 ⌘⇧K 没有选中内容时，收录剪贴板里刚复制的内容；关掉后跳过剪贴板，仍收录刚截的屏、录屏和当前网页")
+                    .help("按 ⌘⌥K 没有选中内容时，收录剪贴板里刚复制的内容；关掉后跳过剪贴板，仍收录刚截的屏、录屏和当前网页")
             }
         }
         .formStyle(.grouped)
@@ -570,12 +570,16 @@ struct AboutSettings: View {
                 Spacer(minLength: 0)
             }
             HStack(spacing: 8) {
-                AboutAction(title: "检查更新", symbol: "arrow.triangle.2.circlepath") { Updater.shared.checkForUpdates() }
+                if Updater.isEnabled {
+                    AboutAction(title: "检查更新", symbol: "arrow.triangle.2.circlepath") { Updater.shared.checkForUpdates() }
+                }
                 AboutAction(title: "反馈问题", symbol: "ladybug", url: Links.issues)
                 AboutAction(title: "使用说明", symbol: "book", url: Links.readme)
                 AboutAction(title: "源代码", symbol: "chevron.left.forwardslash.chevron.right", url: Links.repo)
             }
-            AutoUpdateToggle()
+            if Updater.isEnabled {
+                AutoUpdateToggle()
+            }
             HStack(spacing: 14) {
                 QRCard(image: "wechat-qr.jpg", title: "关注公众号", symbol: "newspaper", hint: "微信搜索「向阳乔木推荐看」")
                 QRCard(image: "reward-qr.png", title: "请我喝杯咖啡", symbol: "cup.and.saucer", hint: "微信扫码，支持持续更新")

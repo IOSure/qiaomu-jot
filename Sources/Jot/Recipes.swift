@@ -65,7 +65,7 @@ struct Recipe: Codable, Identifiable, Hashable {
 }
 
 extension Notification.Name {
-    static let recipesChanged = Notification.Name("ai.qiaomu.jot.recipesChanged")
+    static let recipesChanged = Notification.Name("ai.qiaomu.jot-personal.recipesChanged")
 }
 
 extension Prefs {

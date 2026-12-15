@@ -1,12 +1,13 @@
 #!/bin/bash
-# Build "Jot.app" (乔木闪记) into ./build.
+# Build "JotPersonal.app" (乔木闪记·个人) into ./build.
 # Signed with Developer ID + hardened runtime so dev builds and the installed app share one
 # Accessibility grant. RELEASE=1 adds a secure timestamp (needed for notarization).
 set -euo pipefail
 cd "$(dirname "$0")"
 ROOT=$(pwd -P)
-NAME="Jot"
-NAME_ZH="乔木闪记"
+NAME="JotPersonal"
+NAME_ZH="乔木闪记·个人"
+BUNDLE_ID="ai.qiaomu.jot-personal"
 VERSION=$(cat VERSION)
 BUILD_NUMBER=$(date +%Y%m%d%H%M)
 
@@ -16,7 +17,7 @@ swift build -c release ${ARCHS[@]+"${ARCHS[@]}"}
 BIN=$(swift build -c release ${ARCHS[@]+"${ARCHS[@]}"} --show-bin-path)
 APP="build/$NAME.app"
 rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN/Jot" "$APP/Contents/MacOS/Jot"
+cp "$BIN/$NAME" "$APP/Contents/MacOS/$NAME"
 cp -R Resources/Fonts "$APP/Contents/Resources/Fonts"
 cp -R Resources/Icons "$APP/Contents/Resources/Icons"      # simple-icons (CC0) + Lucide (ISC) glyphs
 cp -R Resources/Sounds "$APP/Contents/Resources/Sounds"    # Kenney Interface Sounds (CC0)
@@ -27,8 +28,8 @@ for b in "$BIN"/*.bundle; do if [ -e "$b" ]; then cp -R "$b" "$APP/Contents/Reso
 # Sparkle (auto-update): embed the framework and let the binary find it.
 mkdir -p "$APP/Contents/Frameworks"
 ditto "$BIN/Sparkle.framework" "$APP/Contents/Frameworks/Sparkle.framework"
-if ! otool -l "$APP/Contents/MacOS/Jot" | grep -q "@executable_path/../Frameworks"; then
-  install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/Jot"
+if ! otool -l "$APP/Contents/MacOS/$NAME" | grep -q "@executable_path/../Frameworks"; then
+  install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/$NAME"
 fi
 
 # Icon Composer icon → Assets.car (macOS 26+) and AppIcon.icns (older systems).
@@ -47,8 +48,8 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>CFBundleDisplayName</key><string>$NAME</string>
 <key>LSHasLocalizedDisplayName</key><true/>
 <key>CFBundleLocalizations</key><array><string>zh-Hans</string><string>en</string></array>
-<key>CFBundleIdentifier</key><string>ai.qiaomu.ob-helper</string>
-<key>CFBundleExecutable</key><string>Jot</string>
+<key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
+<key>CFBundleExecutable</key><string>$NAME</string>
 <key>CFBundleIconFile</key><string>AppIcon</string>
 <key>CFBundleIconName</key><string>AppIcon</string>
 <key>CFBundleVersion</key><string>$BUILD_NUMBER</string>
@@ -60,9 +61,7 @@ cat > "$APP/Contents/Info.plist" <<PL
 <key>LSUIElement</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 <key>NSHumanReadableCopyright</key><string>© 2026 乔木</string>
-<key>SUFeedURL</key><string>https://github.com/joeseesun/qiaomu-jot/releases/latest/download/appcast.xml</string>
-<key>SUPublicEDKey</key><string>ftyDAv8Qvb8tv4nf5jnMWtCgIi9yVI2IM6p+qhrKz90=</string>
-<key>SUEnableAutomaticChecks</key><true/>
+<key>SUEnableAutomaticChecks</key><false/>
 <key>NSAppleEventsUsageDescription</key><string>用于读取浏览器当前网页的标题和链接、邮件的主题和链接，作为收录内容的来源。</string>
 </dict></plist>
 PL
@@ -75,8 +74,8 @@ cat > "$APP/Contents/Resources/zh-Hans.lproj/InfoPlist.strings" <<STR
 "NSAppleEventsUsageDescription" = "用于读取浏览器当前网页的标题和链接、邮件的主题和链接，作为收录内容的来源。";
 STR
 cat > "$APP/Contents/Resources/en.lproj/InfoPlist.strings" <<STR
-"CFBundleName" = "Jot";
-"CFBundleDisplayName" = "Jot";
+"CFBundleName" = "$NAME";
+"CFBundleDisplayName" = "$NAME";
 "NSAppleEventsUsageDescription" = "Reads the current page title and URL from your browser, or the subject and link of a Mail message, to record where a capture came from.";
 STR
 
@@ -84,7 +83,7 @@ IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | grep -m1 "Deve
 if [ -z "$IDENTITY" ]; then
   IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | grep -m1 "Apple Development" | sed -E 's/.*"(.*)"/\1/' || true)
 fi
-TS="--timestamp=none"; if [ "${RELEASE:-0}" = "1" ]; then TS="--timestamp"; fi
+TS="--timestamp=none"; if [ "${RELEASE:-0}" = "1" ] && [ -n "$IDENTITY" ]; then TS="--timestamp"; fi
 # Sparkle's helpers are signed inside-out before the app (its documented Developer ID order).
 SPK="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
 for item in "$SPK/XPCServices/Installer.xpc" "$SPK/XPCServices/Downloader.xpc" "$SPK/Autoupdate" "$SPK/Updater.app" \

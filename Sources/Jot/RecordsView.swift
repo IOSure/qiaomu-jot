@@ -395,7 +395,7 @@ private struct OtherNoteText: View {
                         Image(systemName: "chevron.right").font(.system(size: 9, weight: .semibold))
                             .rotationEffect(.degrees(shown ? 90 : 0))
                         Text("日记里的其他内容").font(Theme.text(12, .medium))
-                        Text("不是用乔木闪记记的，或是更早的").font(Theme.text(11.5)).foregroundStyle(Theme.subtle)
+                        Text("不是用\(AppInfo.name)记的，或是更早的").font(Theme.text(11.5)).foregroundStyle(Theme.subtle)
                     }
                     .foregroundStyle(Theme.muted).contentShape(Rectangle())
                 }
@@ -486,7 +486,7 @@ private struct SkeletonLines: View {
 }
 
 @MainActor enum KeyboardShortcutsLabel {
-    static var capture: String { KeyboardShortcuts.getShortcut(for: .capture)?.description ?? "⌘⇧J" }
+    static var capture: String { KeyboardShortcuts.getShortcut(for: .capture)?.description ?? "⌘⌥J" }
 }
 
 enum RecordsWindow {

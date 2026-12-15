@@ -62,14 +62,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             i.target = target
             return i
         }
-        submenu(AppInfo.name, [
+        var appMenuItems: [NSMenuItem] = [
             item("关于 \(AppInfo.name)", #selector(showAbout), "", target: self),
-            item("检查更新…", #selector(Updater.checkForUpdates), "", target: Updater.shared),
+        ]
+        if Updater.isEnabled {
+            appMenuItems.append(item("检查更新…", #selector(Updater.checkForUpdates), "", target: Updater.shared))
+        }
+        appMenuItems.append(contentsOf: [
             .separator(),
             item("设置…", #selector(showSettings), ",", target: self),
             .separator(),
             item("退出 \(AppInfo.name)", #selector(NSApplication.terminate(_:)), "q"),
         ])
+        submenu(AppInfo.name, appMenuItems)
         submenu("编辑", [
             item("撤销", Selector(("undo:")), "z"),
             item("重做", Selector(("redo:")), "z", [.command, .shift]),
@@ -528,9 +533,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         menu.addItem(.separator())
         add("设置…", #selector(showSettings), symbol: "gearshape", key: ",")
         add("关于 \(AppInfo.name)", #selector(showAbout), symbol: "info.circle")
-        let upd = menu.addItem(withTitle: "检查更新…", action: #selector(Updater.checkForUpdates), keyEquivalent: "")
-        upd.target = Updater.shared
-        upd.image = NSImage(systemSymbolName: "arrow.triangle.2.circlepath", accessibilityDescription: nil)
+        if Updater.isEnabled {
+            let upd = menu.addItem(withTitle: "检查更新…", action: #selector(Updater.checkForUpdates), keyEquivalent: "")
+            upd.target = Updater.shared
+            upd.image = NSImage(systemSymbolName: "arrow.triangle.2.circlepath", accessibilityDescription: nil)
+        }
         menu.addItem(.separator())
         let quit = menu.addItem(withTitle: "退出 \(AppInfo.name)", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         quit.image = NSImage(systemSymbolName: "power", accessibilityDescription: nil)
