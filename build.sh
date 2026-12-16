@@ -92,15 +92,16 @@ IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | grep -m1 "Deve
 if [ -z "$IDENTITY" ]; then
   IDENTITY=$(security find-identity -v -p codesigning 2>/dev/null | grep -m1 "Apple Development" | sed -E 's/.*"(.*)"/\1/' || true)
 fi
+SIGN_OPTS=(); if [ -n "$IDENTITY" ]; then SIGN_OPTS=(--options runtime); fi
 TS="--timestamp=none"; if [ "${RELEASE:-0}" = "1" ] && [ -n "$IDENTITY" ]; then TS="--timestamp"; fi
 # Sparkle's helpers are signed inside-out before the app (its documented Developer ID order).
 SPK="$APP/Contents/Frameworks/Sparkle.framework/Versions/B"
 for item in "$SPK/XPCServices/Installer.xpc" "$SPK/XPCServices/Downloader.xpc" "$SPK/Autoupdate" "$SPK/Updater.app" \
             "$APP/Contents/Frameworks/Sparkle.framework"; do
   if [ -e "$item" ]; then
-    codesign --force --options runtime $TS --preserve-metadata=entitlements --sign "${IDENTITY:--}" "$item"
+    codesign --force ${SIGN_OPTS[@]+"${SIGN_OPTS[@]}"} $TS --preserve-metadata=entitlements --sign "${IDENTITY:--}" "$item"
   fi
 done
-codesign --force --options runtime $TS --entitlements Resources/Jot.entitlements \
+codesign --force ${SIGN_OPTS[@]+"${SIGN_OPTS[@]}"} $TS --entitlements Resources/Jot.entitlements \
   --sign "${IDENTITY:--}" "$APP"
 echo "Built: $APP ($VERSION, signed by ${IDENTITY:-ad-hoc})"
